@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenamiento Cognitivo - Velocidad</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+        #palabraObjetivo { font-size: 2em; font-weight: bold; color: #2c3e50; margin: 20px; }
+        #inputPalabra { font-size: 1.5em; padding: 10px; width: 300px; text-align: center; }
+        .oculto { display: none; }
+        .estado { font-size: 1.2em; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h2>Test de Velocidad de Reacción</h2>
+    
+    <div id="pantallaInicio">
+        <button id="btnIniciar" style="font-size: 1.5em; padding: 10px 20px;">Comenzar Test</button>
+    </div>
+
+    <div id="pantallaJuego" class="oculto">
+        <div class="estado">Tiempo restante: <span id="tiempo">10</span>s | Puntaje: <span id="puntaje">0</span></div>
+        <div id="palabraObjetivo">preparate...</div>
+        <input type="text" id="inputPalabra" placeholder="Tipeá la palabra acá..." autocomplete="off">
+    </div>
+
+    <script>
+        // Variables de estado
+        const palabras = ["paradigmas", "eventos", "concurrencia", "javascript", "desarrollo", "interfaz", "tecnologia", "algoritmo"];
+        let puntajeActual = 0;
+        let tiempoRestante = 10;
+        let intervaloReloj;
+        let palabraActual = "";
+
+        // Elementos del DOM
+        const btnIniciar = document.getElementById("btnIniciar");
+        const pantallaInicio = document.getElementById("pantallaInicio");
+        const pantallaJuego = document.getElementById("pantallaJuego");
+        const textoPalabraObjetivo = document.getElementById("palabraObjetivo");
+        const inputPalabra = document.getElementById("inputPalabra");
+        const displayTiempo = document.getElementById("tiempo");
+        const displayPuntaje = document.getElementById("puntaje");
+
+        // EVENTO 1: Inicio del juego (Clic)
+        btnIniciar.addEventListener("click", iniciarJuego);
+
+        // EVENTO 2: Escucha de tipeo en tiempo real (Input)
+        inputPalabra.addEventListener("input", verificarPalabra);
+
+        function iniciarJuego() {
+            pantallaInicio.classList.add("oculto");
+            pantallaJuego.classList.remove("oculto");
+            puntajeActual = 0;
+            tiempoRestante = 10;
+            actualizarMarcadores();
+            inputPalabra.value = "";
+            inputPalabra.focus();
+            
+            generarNuevaPalabra();
+
+            // EVENTO 3: Evento de tiempo (Timer)
+            clearInterval(intervaloReloj);
+            intervaloReloj = setInterval(tickReloj, 1000);
+        }
+
+        function generarNuevaPalabra() {
+            const indiceAleatorio = Math.floor(Math.random() * palabras.length);
+            palabraActual = palabras[indiceAleatorio];
+            textoPalabraObjetivo.textContent = palabraActual;
+            inputPalabra.value = "";
+        }
+
+        function verificarPalabra() {
+            // El programa reacciona en tiempo real a cada letra ingresada
+            if (inputPalabra.value === palabraActual) {
+                puntajeActual += 1;
+                tiempoRestante += 2; // Bonificación de tiempo
+                actualizarMarcadores();
+                generarNuevaPalabra();
+            }
+        }
+
+        function tickReloj() {
+            tiempoRestante--;
+            actualizarMarcadores();
+            
+            if (tiempoRestante <= 0) {
+                clearInterval(intervaloReloj); // Detenemos el evento de tiempo
+                alert(`¡Tiempo agotado! Tu puntaje de fluidez fue: ${puntajeActual}`);
+                pantallaInicio.classList.remove("oculto");
+                pantallaJuego.classList.add("oculto");
+            }
+        }
+
+        function actualizarMarcadores() {
+            displayTiempo.textContent = tiempoRestante;
+            displayPuntaje.textContent = puntajeActual;
+        }
+    </script>
+</body>
+</html>
